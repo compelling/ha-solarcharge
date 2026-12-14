@@ -3,7 +3,8 @@
     "step": {
       "user": {
         "title": "Connect SolarCharge",
-        "description": "Enter your SolarCharge credentials and select the Home Assistant entities to monitor and control.",
+        "description": "Enter your SolarCharge credentials and select the Home "
+            "Assistant entities to monitor and control.",
         "data": {
           "plant_id": "Plant ID",
           "serial_num": "Serial Number",
@@ -29,7 +30,8 @@
       "already_configured": "This SolarCharge plant is already configured."
     },
     "error": {
-      "need_inverter_control": "Configure at least one of: Buy/Sell Switches or Work Mode Select entity."
+      "need_inverter_control": "Configure at least one of: Buy/Sell Switches or "
+          "Work Mode Select entity."
     }
   },
   "options": {
@@ -56,7 +58,8 @@
       }
     },
     "error": {
-      "need_inverter_control": "Configure at least one of: Buy/Sell Switches or Work Mode Select entity."
+      "need_inverter_control": "Configure at least one of: Buy/Sell Switches or "
+          "Work Mode Select entity."
     }
   }
 }

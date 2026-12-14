@@ -69,7 +69,11 @@ def _build_schema(defaults: dict[str, Any], include_credentials: bool = True) ->
             fields[vol.Optional(key)] = power_selector
 
     if defaults.get(CONF_BATTERY_SOC_SENSOR):
-        fields[vol.Optional(CONF_BATTERY_SOC_SENSOR, default=defaults[CONF_BATTERY_SOC_SENSOR])] = soc_selector
+        fields[
+            vol.Optional(
+                CONF_BATTERY_SOC_SENSOR, default=defaults[CONF_BATTERY_SOC_SENSOR]
+            )
+        ] = soc_selector
     else:
         fields[vol.Optional(CONF_BATTERY_SOC_SENSOR)] = soc_selector
 
@@ -82,22 +86,38 @@ def _build_schema(defaults: dict[str, Any], include_credentials: bool = True) ->
 
     # Option B: Single Work-Mode Select Entity
     if defaults.get(CONF_WORK_MODE_SELECT):
-        fields[vol.Optional(CONF_WORK_MODE_SELECT, default=defaults[CONF_WORK_MODE_SELECT])] = select_selector
+        fields[
+            vol.Optional(
+                CONF_WORK_MODE_SELECT, default=defaults[CONF_WORK_MODE_SELECT]
+            )
+        ] = select_selector
     else:
         fields[vol.Optional(CONF_WORK_MODE_SELECT)] = select_selector
 
-    fields[vol.Optional(CONF_MODE_BUY, default=defaults.get(CONF_MODE_BUY, "Battery First"))] = str
-    fields[vol.Optional(CONF_MODE_SELL, default=defaults.get(CONF_MODE_SELL, "Grid First"))] = str
-    fields[vol.Optional(CONF_MODE_DEFAULT, default=defaults.get(CONF_MODE_DEFAULT, "Load First"))] = str
+    fields[
+        vol.Optional(CONF_MODE_BUY, default=defaults.get(CONF_MODE_BUY, "Battery First"))
+    ] = str
+    fields[
+        vol.Optional(CONF_MODE_SELL, default=defaults.get(CONF_MODE_SELL, "Grid First"))
+    ] = str
+    fields[
+        vol.Optional(CONF_MODE_DEFAULT, default=defaults.get(CONF_MODE_DEFAULT, "Load First"))
+    ] = str
 
     # EV Charger Entities
     if defaults.get(CONF_CHARGER_SWITCH):
-        fields[vol.Optional(CONF_CHARGER_SWITCH, default=defaults[CONF_CHARGER_SWITCH])] = switch_selector
+        fields[
+            vol.Optional(CONF_CHARGER_SWITCH, default=defaults[CONF_CHARGER_SWITCH])
+        ] = switch_selector
     else:
         fields[vol.Optional(CONF_CHARGER_SWITCH)] = switch_selector
 
     if defaults.get(CONF_CHARGER_AMPS_NUMBER):
-        fields[vol.Optional(CONF_CHARGER_AMPS_NUMBER, default=defaults[CONF_CHARGER_AMPS_NUMBER])] = number_selector
+        fields[
+            vol.Optional(
+                CONF_CHARGER_AMPS_NUMBER, default=defaults[CONF_CHARGER_AMPS_NUMBER]
+            )
+        ] = number_selector
     else:
         fields[vol.Optional(CONF_CHARGER_AMPS_NUMBER)] = number_selector
 

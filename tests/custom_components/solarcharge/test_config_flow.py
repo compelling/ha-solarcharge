@@ -70,7 +70,9 @@ class TestConfigFlowValidation:
         flow = SolarChargeConfigFlow()
         with patch.object(flow, "async_set_unique_id"):
             with patch.object(
-                flow, "_abort_if_unique_id_configured", side_effect=config_entries.AbortFlow(DOMAIN, "already_configured")
+                flow,
+                "_abort_if_unique_id_configured",
+                side_effect=config_entries.AbortFlow(DOMAIN, "already_configured"),
             ):
                 try:
                     result = await flow.async_step_user(

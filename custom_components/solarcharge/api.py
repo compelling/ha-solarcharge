@@ -84,7 +84,10 @@ class SolarChargeApiClient:
         try:
             async with self._session.get(url, params=params, timeout=15) as resp:
                 if resp.status != 200:
-                    _LOGGER.error("SolarCharge API error fetching inverter settings: %s", resp.status)
+                    _LOGGER.error(
+                        "SolarCharge API error fetching inverter settings: %s",
+                        resp.status,
+                    )
                     return None
                 data = await resp.json(content_type=None)
                 if not isinstance(data, dict):
@@ -118,7 +121,10 @@ class SolarChargeApiClient:
         try:
             async with self._session.post(url, json=payload, timeout=15) as resp:
                 if resp.status != 200:
-                    _LOGGER.error("SolarCharge API error updating inverter settings: %s", resp.status)
+                    _LOGGER.error(
+                        "SolarCharge API error updating inverter settings: %s",
+                        resp.status,
+                    )
                     return False
                 return True
         except Exception as err:
@@ -138,7 +144,10 @@ class SolarChargeApiClient:
         try:
             async with self._session.get(url, params=params, timeout=15) as resp:
                 if resp.status != 200:
-                    _LOGGER.error("SolarCharge API error fetching charger settings: %s", resp.status)
+                    _LOGGER.error(
+                        "SolarCharge API error fetching charger settings: %s",
+                        resp.status,
+                    )
                     return None
                 data = await resp.json(content_type=None)
                 if not isinstance(data, dict):
