@@ -99,4 +99,4 @@ class SolarChargeEvPowerSensor(SolarChargeBaseSensor):
         voltage = (
             self.coordinator.charger_settings.voltage if self.coordinator.charger_settings else 230
         )
-        return self.coordinator.ev_active_amps * voltage
+        return int(self.coordinator.ev_active_amps * voltage)

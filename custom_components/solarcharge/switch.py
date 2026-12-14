@@ -56,7 +56,7 @@ class SolarChargeGridBuySwitch(SolarChargeBaseSwitch):
 
     @property
     def is_on(self) -> bool:
-        return self.coordinator.buy_active
+        return bool(self.coordinator.buy_active)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.async_force_inverter_mode("buy", True)
@@ -77,7 +77,7 @@ class SolarChargeGridSellSwitch(SolarChargeBaseSwitch):
 
     @property
     def is_on(self) -> bool:
-        return self.coordinator.sell_active
+        return bool(self.coordinator.sell_active)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.async_force_inverter_mode("sell", True)
@@ -98,7 +98,7 @@ class SolarChargeEvOverrideSwitch(SolarChargeBaseSwitch):
 
     @property
     def is_on(self) -> bool:
-        return self.coordinator.ev_force_charge
+        return bool(self.coordinator.ev_force_charge)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_ev_override(True)
@@ -120,7 +120,7 @@ class SolarChargeKillSwitch(SolarChargeBaseSwitch):
 
     @property
     def is_on(self) -> bool:
-        return self.coordinator.kill_switch
+        return bool(self.coordinator.kill_switch)
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         new_options = {**self._entry.options, CONF_KILL_SWITCH: True}

@@ -115,8 +115,10 @@ def _build_schema(defaults: dict[str, Any], include_credentials: bool = True) ->
     return vol.Schema(fields)
 
 
-class SolarChargeConfigFlow(ConfigFlow, domain=DOMAIN):
+class SolarChargeConfigFlow(ConfigFlow):
     """Handle a config flow for SolarCharge."""
+
+    domain = DOMAIN
 
     VERSION = 1
 
