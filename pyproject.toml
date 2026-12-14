@@ -34,6 +34,8 @@ exclude = '''
   | buck-out
   | build
   | dist
+  | strings\.py
+  | translations
 )/
 '''
 

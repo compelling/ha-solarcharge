@@ -1,4 +1,5 @@
 """Diagnostic and schedule status sensors for SolarCharge."""
+
 from __future__ import annotations
 
 from homeassistant.components.sensor import (
@@ -96,8 +97,6 @@ class SolarChargeEvPowerSensor(SolarChargeBaseSensor):
     @property
     def native_value(self) -> int:
         voltage = (
-            self.coordinator.charger_settings.voltage
-            if self.coordinator.charger_settings
-            else 230
+            self.coordinator.charger_settings.voltage if self.coordinator.charger_settings else 230
         )
         return self.coordinator.ev_active_amps * voltage

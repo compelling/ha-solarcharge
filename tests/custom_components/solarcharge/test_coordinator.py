@@ -1,11 +1,8 @@
 """Tests for SolarCharge window logic."""
-import sys
-from pathlib import Path
 
-# Add the custom_components directory to the path so imports work
-sys.path.insert(0, str(Path(__file__).parent.parent.parent / "custom_components"))
+import pytest
 
-from solarcharge.coordinator import _is_hour_in_window
+from custom_components.solarcharge.coordinator import _is_hour_in_window
 
 
 class TestWindowLogic:
@@ -128,4 +125,3 @@ class TestAggregatedMetrics:
         assert avg.pack == 0.5
         assert avg.usage == 1.5
         assert avg.soc == 0.80
-

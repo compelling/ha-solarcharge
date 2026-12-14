@@ -1,4 +1,5 @@
 """Coordinator handling 5s HA sensor sampling, 5m cloud sync, and entity execution."""
+
 from __future__ import annotations
 
 from datetime import datetime, timedelta
@@ -99,9 +100,7 @@ class DataBuffer:
 class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Coordinates SolarCharge cloud sync and local HA entity control."""
 
-    def __init__(
-        self, hass: HomeAssistant, entry: ConfigEntry, api: SolarChargeApiClient
-    ) -> None:
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: SolarChargeApiClient) -> None:
         super().__init__(
             hass,
             _LOGGER,
@@ -174,6 +173,7 @@ class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return min(max(pct / 100.0, 0.0), 1.0)
         except ValueError:
             return None
+
     @callback
     def _async_sample_entities(self, _now: datetime) -> None:
         """Sample local HA solar/battery sensors every 5 seconds."""
@@ -226,9 +226,7 @@ class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.error("Error in SolarCharge update cycle: %s", err)
             raise
 
-    async def _apply_inverter_schedule(
-        self, settings: InverterSettings, current_hour: int
-    ) -> None:
+    async def _apply_inverter_schedule(self, settings: InverterSettings, current_hour: int) -> None:
         """Apply buy/sell state to HA switch entities and/or work-mode select entity."""
         want_buy = _is_hour_in_window(settings.buy_from, settings.buy_to, current_hour)
         want_sell = _is_hour_in_window(settings.sell_from, settings.sell_to, current_hour)

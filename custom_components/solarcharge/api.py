@@ -1,4 +1,5 @@
 """Async API client for the SolarCharge cloud service."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -85,8 +86,7 @@ class SolarChargeApiClient:
             async with self._session.get(url, params=params, timeout=15) as resp:
                 if resp.status != 200:
                     _LOGGER.error(
-                        "SolarCharge API error fetching inverter settings: %s",
-                        resp.status,
+                        "SolarCharge API error fetching inverter settings: %s", resp.status
                     )
                     return None
                 data = await resp.json(content_type=None)
@@ -122,8 +122,7 @@ class SolarChargeApiClient:
             async with self._session.post(url, json=payload, timeout=15) as resp:
                 if resp.status != 200:
                     _LOGGER.error(
-                        "SolarCharge API error updating inverter settings: %s",
-                        resp.status,
+                        "SolarCharge API error updating inverter settings: %s", resp.status
                     )
                     return False
                 return True
@@ -145,8 +144,7 @@ class SolarChargeApiClient:
             async with self._session.get(url, params=params, timeout=15) as resp:
                 if resp.status != 200:
                     _LOGGER.error(
-                        "SolarCharge API error fetching charger settings: %s",
-                        resp.status,
+                        "SolarCharge API error fetching charger settings: %s", resp.status
                     )
                     return None
                 data = await resp.json(content_type=None)

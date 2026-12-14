@@ -1,4 +1,5 @@
 """Tests for SolarCharge API client."""
+
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 from datetime import datetime

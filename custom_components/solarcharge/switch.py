@@ -1,4 +1,5 @@
 """Control switches for SolarCharge overrides and kill switch."""
+
 from __future__ import annotations
 
 from typing import Any

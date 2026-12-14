@@ -1,4 +1,5 @@
 """Tests for SolarCharge config flow."""
+
 import pytest
 from unittest.mock import patch, AsyncMock
 from homeassistant import config_entries

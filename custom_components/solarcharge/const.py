@@ -42,4 +42,3 @@ DEFAULT_MAX_AMPS = 16
 # - (0, 0) means disabled/off (no window active)
 # - (14, 14) is treated as disabled (zero-width window)
 # - Hour ranges are checked every 5 minutes; edge-case behavior depends on exact sync time
-
