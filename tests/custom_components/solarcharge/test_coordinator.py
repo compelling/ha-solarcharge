@@ -1,7 +1,5 @@
 """Tests for SolarCharge window logic."""
 
-import pytest
-
 from custom_components.solarcharge.coordinator import _is_hour_in_window
 
 

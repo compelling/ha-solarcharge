@@ -1,20 +1,21 @@
 """Tests for SolarCharge config flow."""
 
+from unittest.mock import patch
+
 import pytest
-from unittest.mock import patch, AsyncMock
 from homeassistant import config_entries
 
-from custom_components.solarcharge.const import (
-    DOMAIN,
-    CONF_PLANT_ID,
-    CONF_SERIAL_NUM,
-    CONF_BUY_SWITCH,
-    CONF_SELL_SWITCH,
-    CONF_WORK_MODE_SELECT,
-)
 from custom_components.solarcharge.config_flow import (
     SolarChargeConfigFlow,
     SolarChargeOptionsFlow,
+)
+from custom_components.solarcharge.const import (
+    CONF_BUY_SWITCH,
+    CONF_PLANT_ID,
+    CONF_SELL_SWITCH,
+    CONF_SERIAL_NUM,
+    CONF_WORK_MODE_SELECT,
+    DOMAIN,
 )
 
 
@@ -76,7 +77,7 @@ class TestConfigFlowValidation:
                 side_effect=config_entries.AbortFlow(DOMAIN, "already_configured"),
             ):
                 try:
-                    result = await flow.async_step_user(
+                    await flow.async_step_user(
                         {
                             CONF_PLANT_ID: "PLANT123",
                             CONF_SERIAL_NUM: "SN456",

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta
 import logging
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -80,7 +80,10 @@ class DataBuffer:
     def average(self) -> AggregatedMetrics | None:
         if not self.solar:
             return None
-        avg = lambda vals: round(sum(vals) / len(vals), 3)
+
+        def avg(vals: list[float]) -> float:
+            return round(sum(vals) / len(vals), 3)
+
         return AggregatedMetrics(
             solar=avg(self.solar),
             export=avg(self.export),

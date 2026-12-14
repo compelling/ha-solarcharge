@@ -1,13 +1,14 @@
 """Tests for SolarCharge API client."""
 
-import pytest
-from unittest.mock import AsyncMock, MagicMock
 from datetime import datetime
+from unittest.mock import AsyncMock
+
+import pytest
 
 from custom_components.solarcharge.api import (
-    InverterSettings,
-    ChargerSettings,
     AggregatedMetrics,
+    ChargerSettings,
+    InverterSettings,
     _to_int,
 )
 
