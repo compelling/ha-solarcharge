@@ -1,0 +1,24 @@
+force_grid_buy:
+  name: Force Grid Buy Mode
+  description: Manually enable grid-buy (AC charging) mode on the inverter
+  target:
+    integration: solarcharge
+
+force_grid_sell:
+  name: Force Grid Sell Mode
+  description: Manually enable grid-sell (discharge) mode on the inverter
+  target:
+    integration: solarcharge
+
+set_ev_override:
+  name: Set EV Charger Override
+  description: Enable or disable EV charger force-charge mode (max amps)
+  target:
+    integration: solarcharge
+  fields:
+    enable:
+      name: Enable
+      description: Enable force-charge mode
+      required: true
+      selector:
+        boolean:
