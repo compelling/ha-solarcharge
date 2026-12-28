@@ -1,6 +1,10 @@
 {
   "domain": "solarcharge",
   "name": "SolarCharge",
+  "categories": [
+    "energy.solar_batteries",
+    "energy.ev_charging"
+  ],
   "codeowners": ["@compelling"],
   "config_flow": true,
   "documentation": "https://github.com",
