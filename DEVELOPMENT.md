@@ -77,9 +77,7 @@ Configured to enforce type hints (see `pyproject.toml`)
 ### Manual Testing in Dev Environment
 1. Copy the integration to your Home Assistant dev instance:
    ```bash
-   rsync -avz --delete \
-     ./custom_components/solarcharge/ \
-     USER@192.168.x.y:/config/custom_components/solarcharge/
+   rsync -avz --delete ./custom_components/solarcharge/ root@192.168.x.y:/config/custom_components/solarcharge/
    ```
 
 2. Restart Home Assistant Core:

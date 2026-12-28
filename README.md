@@ -39,13 +39,12 @@ pip install -r requirements-dev.txt
 # Run tests
 pytest
 
-# Sync local changes to your Home Assistant instance
-rsync -avz --delete \
-  ./custom_components/solarcharge/ \
-  USERID@192.168.x.y:/config/custom_components/solarcharge/
+# Sync local changes to your Home Assistant instance.
+# Note you may need to add "Terminal & ssh" incl rsync package  
+rsync -avz --delete ./custom_components/solarcharge/   root@192.168.x.y:/config/custom_components/solarcharge/
 
 # Restart Home Assistant Core
-ssh USERID@192.168.x.y "ha core restart"
+ssh root@192.168.x.y "ha core restart"
 ```
 
 ## Implementation Details

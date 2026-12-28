@@ -115,10 +115,8 @@ def _build_schema(defaults: dict[str, Any], include_credentials: bool = True) ->
     return vol.Schema(fields)
 
 
-class SolarChargeConfigFlow(ConfigFlow):
+class SolarChargeConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for SolarCharge."""
-
-    domain = DOMAIN
 
     VERSION = 1
 
@@ -153,14 +151,11 @@ class SolarChargeConfigFlow(ConfigFlow):
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> SolarChargeOptionsFlow:
         """Return the options flow."""
-        return SolarChargeOptionsFlow(config_entry)
+        return SolarChargeOptionsFlow()
 
 
 class SolarChargeOptionsFlow(OptionsFlow):
     """Handle SolarCharge options updates."""
-
-    def __init__(self, config_entry: ConfigEntry) -> None:
-        self._config_entry = config_entry
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manage the options."""
@@ -176,7 +171,7 @@ class SolarChargeOptionsFlow(OptionsFlow):
             if not errors:
                 return self.async_create_entry(title="", data=user_input)
 
-        merged = {**self._config_entry.data, **self._config_entry.options}
+        merged = {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(
             step_id="init",
             data_schema=_build_schema(merged, include_credentials=False),
