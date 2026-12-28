@@ -86,7 +86,10 @@ class SolarChargeApiClient:
             async with self._session.get(url, params=params, timeout=15) as resp:
                 if resp.status != 200:
                     _LOGGER.error(
-                        "SolarCharge API error fetching inverter settings: %s", resp.status
+                        "SolarCharge API error fetching inverter settings (%s): %s - %s",
+                        resp.url,
+                        resp.status,
+                        await resp.text(),
                     )
                     return None
                 data = await resp.json(content_type=None)
@@ -122,7 +125,10 @@ class SolarChargeApiClient:
             async with self._session.post(url, json=payload, timeout=15) as resp:
                 if resp.status != 200:
                     _LOGGER.error(
-                        "SolarCharge API error updating inverter settings: %s", resp.status
+                        "SolarCharge API error updating inverter settings (%s): %s - %s",
+                        resp.url,
+                        resp.status,
+                        await resp.text(),
                     )
                     return False
                 return True
@@ -144,7 +150,10 @@ class SolarChargeApiClient:
             async with self._session.get(url, params=params, timeout=15) as resp:
                 if resp.status != 200:
                     _LOGGER.error(
-                        "SolarCharge API error fetching charger settings: %s", resp.status
+                        "SolarCharge API error fetching charger settings (%s): %s - %s",
+                        resp.url,
+                        resp.status,
+                        await resp.text(),
                     )
                     return None
                 data = await resp.json(content_type=None)
@@ -191,7 +200,12 @@ class SolarChargeApiClient:
         try:
             async with self._session.post(url, json=payload, timeout=15) as resp:
                 if resp.status != 200:
-                    _LOGGER.error("SolarCharge API error uploading metrics: %s", resp.status)
+                    _LOGGER.error(
+                        "SolarCharge API error uploading metrics (%s): %s - %s",
+                        resp.url,
+                        resp.status,
+                        await resp.text(),
+                    )
                     return False
                 _LOGGER.debug("Uploaded 5-minute metrics to SolarCharge: %s", payload)
                 return True

@@ -181,6 +181,15 @@ class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         soc = self._read_soc_fraction(self._get_cfg(CONF_BATTERY_SOC_SENSOR))
 
         self.buffer.add(solar_kw, export_kw, pack_kw, usage_kw, soc)
+        _LOGGER.debug(
+            "Buffer (%d samples): solar=%.3fkW export=%.3fkW import=%.3fkW load=%.3fkW soc=%s",
+            len(self.buffer.solar),
+            solar_kw,
+            export_kw,
+            pack_kw,
+            usage_kw,
+            soc,
+        )
 
     async def _async_update_data(self) -> dict[str, Any]:
         """Run every 5 minutes: upload averaged telemetry, fetch schedules, and update states."""

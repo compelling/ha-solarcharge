@@ -1,7 +1,7 @@
 """Constants for the SolarCharge integration."""
 
 DOMAIN = "solarcharge"
-DEFAULT_BASE_URL = "https://compellingsoftware.com"
+DEFAULT_BASE_URL = "https://gr1.compellingsoftware.com/edge"
 BRANDING = "sc"
 
 # Configuration keys
