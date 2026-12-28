@@ -1,4 +1,4 @@
-"""Coordinator handling 5s HA sensor sampling, 5m cloud sync, and entity execution."""
+"""Coordinator handling 5s HA sensor sampling, 5m cloud sync, and schedule state."""
 
 from __future__ import annotations
 
@@ -21,19 +21,13 @@ from .api import (
 )
 from .const import (
     CONF_BATTERY_SOC_SENSOR,
-    CONF_BUY_SWITCH,
     CONF_CHARGER_AMPS_NUMBER,
     CONF_CHARGER_SWITCH,
     CONF_EXPORT_SENSOR,
     CONF_IMPORT_SENSOR,
     CONF_KILL_SWITCH,
     CONF_LOAD_SENSOR,
-    CONF_MODE_BUY,
-    CONF_MODE_DEFAULT,
-    CONF_MODE_SELL,
-    CONF_SELL_SWITCH,
     CONF_SOLAR_SENSOR,
-    CONF_WORK_MODE_SELECT,
     DEFAULT_MAX_AMPS,
     DOMAIN,
     SAMPLE_INTERVAL_SECONDS,
@@ -101,7 +95,7 @@ class DataBuffer:
 
 
 class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
-    """Coordinates SolarCharge cloud sync and local HA entity control."""
+    """Coordinates SolarCharge cloud sync, schedule state, and optional EV charger control."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry, api: SolarChargeApiClient) -> None:
         super().__init__(
@@ -124,7 +118,7 @@ class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     @property
     def kill_switch(self) -> bool:
-        """Return True if inverter control writes are blocked."""
+        """Return True if inverter schedule/overrides are paused."""
         return bool(self._get_cfg(CONF_KILL_SWITCH, False))
 
     def _get_cfg(self, key: str, default: Any = None) -> Any:
@@ -189,7 +183,7 @@ class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.buffer.add(solar_kw, export_kw, pack_kw, usage_kw, soc)
 
     async def _async_update_data(self) -> dict[str, Any]:
-        """Run every 5 minutes: upload averaged telemetry, fetch schedules, and execute control."""
+        """Run every 5 minutes: upload averaged telemetry, fetch schedules, and update states."""
         try:
             now = dt_util.now()
 
@@ -206,13 +200,13 @@ class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 if uploaded:
                     self.buffer.clear()
 
-            # 2. Fetch and apply inverter buy/sell schedule
+            # 2. Fetch and evaluate inverter buy/sell schedule
             inv_settings = await self.api.get_inverter_settings()
             if inv_settings is not None:
                 self.inverter_settings = inv_settings
-                await self._apply_inverter_schedule(inv_settings, now.hour)
+                self._evaluate_inverter_schedule(inv_settings, now.hour)
 
-            # 3. Fetch and apply EV charger schedule
+            # 3. Fetch and apply optional EV charger schedule
             chg_settings = await self.api.get_charger_settings()
             if chg_settings is not None:
                 self.charger_settings = chg_settings
@@ -229,31 +223,16 @@ class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             _LOGGER.error("Error in SolarCharge update cycle: %s", err)
             raise
 
-    async def _apply_inverter_schedule(self, settings: InverterSettings, current_hour: int) -> None:
-        """Apply buy/sell state to HA switch entities and/or work-mode select entity."""
-        want_buy = _is_hour_in_window(settings.buy_from, settings.buy_to, current_hour)
-        want_sell = _is_hour_in_window(settings.sell_from, settings.sell_to, current_hour)
-
-        self.buy_active = want_buy
-        self.sell_active = want_sell
-
+    def _evaluate_inverter_schedule(self, settings: InverterSettings, current_hour: int) -> None:
+        """Evaluate whether buy or sell window is currently active."""
         if self.kill_switch:
-            _LOGGER.warning(
-                "Inverter kill switch active: skipping HA control calls (buy=%s, sell=%s)",
-                want_buy,
-                want_sell,
-            )
+            _LOGGER.warning("Inverter kill switch active: pausing buy/sell schedule states")
+            self.buy_active = False
+            self.sell_active = False
             return
 
-        buy_entity = self._get_cfg(CONF_BUY_SWITCH)
-        if buy_entity:
-            await self._set_switch_state(buy_entity, want_buy)
-
-        sell_entity = self._get_cfg(CONF_SELL_SWITCH)
-        if sell_entity:
-            await self._set_switch_state(sell_entity, want_sell)
-
-        await self._apply_work_mode_select(want_buy, want_sell)
+        self.buy_active = _is_hour_in_window(settings.buy_from, settings.buy_to, current_hour)
+        self.sell_active = _is_hour_in_window(settings.sell_from, settings.sell_to, current_hour)
 
     async def async_force_inverter_mode(self, mode: str, enable: bool) -> bool:
         """Manually override buy or sell mode from HA switch and sync to SolarCharge."""
@@ -267,7 +246,6 @@ class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             start_h = current.buy_from if (enable and has_window) else (2 if enable else 0)
             stop_h = current.buy_to if (enable and has_window) else (6 if enable else 0)
             updated = InverterSettings(current.sell_from, current.sell_to, start_h, stop_h)
-            entity_id = self._get_cfg(CONF_BUY_SWITCH)
             self.buy_active = enable
             if enable:
                 self.sell_active = False
@@ -276,48 +254,17 @@ class SolarChargeCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             start_h = current.sell_from if (enable and has_window) else (9 if enable else 0)
             stop_h = current.sell_to if (enable and has_window) else (12 if enable else 0)
             updated = InverterSettings(start_h, stop_h, current.buy_from, current.buy_to)
-            entity_id = self._get_cfg(CONF_SELL_SWITCH)
             self.sell_active = enable
             if enable:
                 self.buy_active = False
-
-        if entity_id:
-            await self._set_switch_state(entity_id, enable)
-
-        await self._apply_work_mode_select(self.buy_active, self.sell_active)
 
         self.inverter_settings = updated
         await self.api.set_inverter_settings(updated)
         self.async_set_updated_data(self.data or {})
         return True
 
-    async def _apply_work_mode_select(self, want_buy: bool, want_sell: bool) -> None:
-        """Set inverter work mode select option if configured."""
-        select_entity = self._get_cfg(CONF_WORK_MODE_SELECT)
-        if not select_entity:
-            return
-
-        if want_buy:
-            target_option = self._get_cfg(CONF_MODE_BUY, "Battery First")
-        elif want_sell:
-            target_option = self._get_cfg(CONF_MODE_SELL, "Grid First")
-        else:
-            target_option = self._get_cfg(CONF_MODE_DEFAULT, "Load First")
-
-        current = self.hass.states.get(select_entity)
-        if current and current.state == target_option:
-            return
-
-        domain = select_entity.split(".", 1)[0]
-        await self.hass.services.async_call(
-            domain,
-            "select_option",
-            {"entity_id": select_entity, "option": target_option},
-            blocking=True,
-        )
-
     async def _apply_charger_schedule(self, current_hour: int) -> None:
-        """Control EV charger switch and amperage number entity."""
+        """Control optional EV charger switch and amperage number entity."""
         chg_switch = self._get_cfg(CONF_CHARGER_SWITCH)
         chg_amps_num = self._get_cfg(CONF_CHARGER_AMPS_NUMBER)
         if not chg_switch and not chg_amps_num:

@@ -82,7 +82,7 @@ Configured to enforce type hints (see `pyproject.toml`)
 
 2. Restart Home Assistant Core:
    ```bash
-   ssh USER@192.168.x.y "ha core restart"
+   ssh root@192.168.x.y "ha core restart"
    ```
 
 3. Add the integration via UI: **Settings → Devices & Services → + Add Integration → SolarCharge**
@@ -136,7 +136,7 @@ custom_components/solarcharge/
 ├── py.typed                 # Marker for type checking support
 ├── sensor.py                # Diagnostic sensors
 ├── services.yaml            # Service definitions (force_grid_buy, force_grid_sell, set_ev_override)
-├── strings.py               # UI strings with error messages
+├── strings.json             # UI strings with error messages
 ├── switch.py                # Control switches
 └── translations/
     └── en.json              # English translations (HACS compliant)

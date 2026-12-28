@@ -16,7 +16,6 @@ from homeassistant.helpers import selector
 
 from .const import (
     CONF_BATTERY_SOC_SENSOR,
-    CONF_BUY_SWITCH,
     CONF_CHARGER_AMPS_NUMBER,
     CONF_CHARGER_ID,
     CONF_CHARGER_SWITCH,
@@ -24,14 +23,9 @@ from .const import (
     CONF_IMPORT_SENSOR,
     CONF_KILL_SWITCH,
     CONF_LOAD_SENSOR,
-    CONF_MODE_BUY,
-    CONF_MODE_DEFAULT,
-    CONF_MODE_SELL,
     CONF_PLANT_ID,
-    CONF_SELL_SWITCH,
     CONF_SERIAL_NUM,
     CONF_SOLAR_SENSOR,
-    CONF_WORK_MODE_SELECT,
     DOMAIN,
 )
 
@@ -55,9 +49,6 @@ def _build_schema(defaults: dict[str, Any], include_credentials: bool = True) ->
     switch_selector = selector.EntitySelector(
         selector.EntitySelectorConfig(domain=["switch", "input_boolean"])
     )
-    select_selector = selector.EntitySelector(
-        selector.EntitySelectorConfig(domain=["select", "input_select"])
-    )
     number_selector = selector.EntitySelector(
         selector.EntitySelectorConfig(domain=["number", "input_number"])
     )
@@ -75,28 +66,7 @@ def _build_schema(defaults: dict[str, Any], include_credentials: bool = True) ->
     else:
         fields[vol.Optional(CONF_BATTERY_SOC_SENSOR)] = soc_selector
 
-    # Option A: Separate Buy/Sell Switches
-    for key in (CONF_BUY_SWITCH, CONF_SELL_SWITCH):
-        if defaults.get(key):
-            fields[vol.Optional(key, default=defaults[key])] = switch_selector
-        else:
-            fields[vol.Optional(key)] = switch_selector
-
-    # Option B: Single Work-Mode Select Entity
-    if defaults.get(CONF_WORK_MODE_SELECT):
-        fields[vol.Optional(CONF_WORK_MODE_SELECT, default=defaults[CONF_WORK_MODE_SELECT])] = (
-            select_selector
-        )
-    else:
-        fields[vol.Optional(CONF_WORK_MODE_SELECT)] = select_selector
-
-    fields[vol.Optional(CONF_MODE_BUY, default=defaults.get(CONF_MODE_BUY, "Battery First"))] = str
-    fields[vol.Optional(CONF_MODE_SELL, default=defaults.get(CONF_MODE_SELL, "Grid First"))] = str
-    fields[
-        vol.Optional(CONF_MODE_DEFAULT, default=defaults.get(CONF_MODE_DEFAULT, "Load First"))
-    ] = str
-
-    # EV Charger Entities
+    # Optional EV Charger Entities
     if defaults.get(CONF_CHARGER_SWITCH):
         fields[vol.Optional(CONF_CHARGER_SWITCH, default=defaults[CONF_CHARGER_SWITCH])] = (
             switch_selector
@@ -122,29 +92,19 @@ class SolarChargeConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Handle the initial setup step."""
-        errors: dict[str, str] = {}
-
         if user_input is not None:
-            # Validate that at least one inverter control method is configured
-            has_buy_sell = user_input.get(CONF_BUY_SWITCH) or user_input.get(CONF_SELL_SWITCH)
-            has_work_mode = user_input.get(CONF_WORK_MODE_SELECT)
-            if not (has_buy_sell or has_work_mode):
-                errors["base"] = "need_inverter_control"
-
-            if not errors:
-                await self.async_set_unique_id(
-                    f"{user_input[CONF_PLANT_ID]}_{user_input[CONF_SERIAL_NUM]}"
-                )
-                self._abort_if_unique_id_configured()
-                return self.async_create_entry(
-                    title=f"SolarCharge ({user_input[CONF_PLANT_ID]})",
-                    data=user_input,
-                )
+            await self.async_set_unique_id(
+                f"{user_input[CONF_PLANT_ID]}_{user_input[CONF_SERIAL_NUM]}"
+            )
+            self._abort_if_unique_id_configured()
+            return self.async_create_entry(
+                title=f"SolarCharge ({user_input[CONF_PLANT_ID]})",
+                data=user_input,
+            )
 
         return self.async_show_form(
             step_id="user",
             data_schema=_build_schema({}, include_credentials=True),
-            errors=errors,
         )
 
     @staticmethod
@@ -159,21 +119,11 @@ class SolarChargeOptionsFlow(OptionsFlow):
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Manage the options."""
-        errors: dict[str, str] = {}
-
         if user_input is not None:
-            # Validate that at least one inverter control method is configured
-            has_buy_sell = user_input.get(CONF_BUY_SWITCH) or user_input.get(CONF_SELL_SWITCH)
-            has_work_mode = user_input.get(CONF_WORK_MODE_SELECT)
-            if not (has_buy_sell or has_work_mode):
-                errors["base"] = "need_inverter_control"
-
-            if not errors:
-                return self.async_create_entry(title="", data=user_input)
+            return self.async_create_entry(title="", data=user_input)
 
         merged = {**self.config_entry.data, **self.config_entry.options}
         return self.async_show_form(
             step_id="init",
             data_schema=_build_schema(merged, include_credentials=False),
-            errors=errors,
         )

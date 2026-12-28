@@ -1,4 +1,4 @@
-"""Control switches for SolarCharge overrides and kill switch."""
+"""Control switches for SolarCharge overrides."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import CONF_KILL_SWITCH, DOMAIN
+from .const import DOMAIN
 from .coordinator import SolarChargeCoordinator
 
 
@@ -24,7 +24,6 @@ async def async_setup_entry(
             SolarChargeGridBuySwitch(coordinator, entry),
             SolarChargeGridSellSwitch(coordinator, entry),
             SolarChargeEvOverrideSwitch(coordinator, entry),
-            SolarChargeKillSwitch(coordinator, entry),
         ]
     )
 
@@ -105,27 +104,3 @@ class SolarChargeEvOverrideSwitch(SolarChargeBaseSwitch):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_ev_override(False)
-
-
-class SolarChargeKillSwitch(SolarChargeBaseSwitch):
-    """Switch to block all inverter control writes while keeping telemetry uploads active."""
-
-    _attr_name = "Inverter Write Kill Switch"
-    _attr_icon = "mdi:shield-lock"
-
-    def __init__(self, coordinator: SolarChargeCoordinator, entry: ConfigEntry) -> None:
-        super().__init__(coordinator, entry)
-        self._entry = entry
-        self._attr_unique_id = f"{entry.entry_id}_kill_switch"
-
-    @property
-    def is_on(self) -> bool:
-        return bool(self.coordinator.kill_switch)
-
-    async def async_turn_on(self, **kwargs: Any) -> None:
-        new_options = {**self._entry.options, CONF_KILL_SWITCH: True}
-        self.hass.config_entries.async_update_entry(self._entry, options=new_options)
-
-    async def async_turn_off(self, **kwargs: Any) -> None:
-        new_options = {**self._entry.options, CONF_KILL_SWITCH: False}
-        self.hass.config_entries.async_update_entry(self._entry, options=new_options)

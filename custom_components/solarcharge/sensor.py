@@ -63,6 +63,15 @@ class SolarChargeBuyWindowSensor(SolarChargeBaseSensor):
             return "Off"
         return f"{s.buy_from:02d}:00-{s.buy_to:02d}:00"
 
+    @property
+    def extra_state_attributes(self) -> dict[str, int | bool]:
+        s = self.coordinator.inverter_settings
+        return {
+            "active": self.coordinator.buy_active,
+            "from_hour": s.buy_from if s else 0,
+            "to_hour": s.buy_to if s else 0,
+        }
+
 
 class SolarChargeSellWindowSensor(SolarChargeBaseSensor):
     """Displays the active grid-sell time window from SolarCharge."""
@@ -80,6 +89,15 @@ class SolarChargeSellWindowSensor(SolarChargeBaseSensor):
         if not s or (s.sell_from == 0 and s.sell_to == 0):
             return "Off"
         return f"{s.sell_from:02d}:00-{s.sell_to:02d}:00"
+
+    @property
+    def extra_state_attributes(self) -> dict[str, int | bool]:
+        s = self.coordinator.inverter_settings
+        return {
+            "active": self.coordinator.sell_active,
+            "from_hour": s.sell_from if s else 0,
+            "to_hour": s.sell_to if s else 0,
+        }
 
 
 class SolarChargeEvPowerSensor(SolarChargeBaseSensor):

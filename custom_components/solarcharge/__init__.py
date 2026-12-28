@@ -11,7 +11,7 @@ from .api import SolarChargeApiClient
 from .const import CONF_CHARGER_ID, CONF_PLANT_ID, CONF_SERIAL_NUM, DOMAIN
 from .coordinator import SolarChargeCoordinator
 
-PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.SWITCH]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR, Platform.SWITCH]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
